@@ -1,0 +1,586 @@
+{
+  "dataset_overview": {
+    "rows": 19689,
+    "columns": 10,
+    "column_names": [
+      "Crop",
+      "Crop_Year",
+      "Season",
+      "State",
+      "Area",
+      "Production",
+      "Annual_Rainfall",
+      "Fertilizer",
+      "Pesticide",
+      "Yield"
+    ],
+    "dtypes": {
+      "Crop": "str",
+      "Crop_Year": "int64",
+      "Season": "str",
+      "State": "str",
+      "Area": "float64",
+      "Production": "int64",
+      "Annual_Rainfall": "float64",
+      "Fertilizer": "float64",
+      "Pesticide": "float64",
+      "Yield": "float64"
+    },
+    "memory_usage_mb": 4.3614,
+    "year_range": {
+      "min_year": 1997,
+      "max_year": 2020,
+      "unique_years": 24
+    },
+    "unique_counts": {
+      "crops": 55,
+      "states": 30,
+      "seasons": 6
+    },
+    "target_distribution": {
+      "count": 19689,
+      "min": 0.0,
+      "median": 1.03,
+      "mean": 79.954,
+      "p95": 21.9149,
+      "p99": 104.2734,
+      "max": 21105.0,
+      "skewness": 12.7853
+    }
+  },
+  "yield_by_year": [
+    {
+      "year": 1997,
+      "median_yield": 0.9479,
+      "mean_yield": 63.8726,
+      "record_count": 410
+    },
+    {
+      "year": 1998,
+      "median_yield": 0.9781,
+      "mean_yield": 55.9385,
+      "record_count": 646
+    },
+    {
+      "year": 1999,
+      "median_yield": 0.9998,
+      "mean_yield": 76.9437,
+      "record_count": 650
+    },
+    {
+      "year": 2000,
+      "median_yield": 0.9134,
+      "mean_yield": 75.5729,
+      "record_count": 772
+    },
+    {
+      "year": 2001,
+      "median_yield": 0.9256,
+      "mean_yield": 75.4416,
+      "record_count": 750
+    },
+    {
+      "year": 2002,
+      "median_yield": 0.88,
+      "mean_yield": 80.6562,
+      "record_count": 815
+    },
+    {
+      "year": 2003,
+      "median_yield": 1.0,
+      "mean_yield": 83.6946,
+      "record_count": 801
+    },
+    {
+      "year": 2004,
+      "median_yield": 0.9389,
+      "mean_yield": 81.2019,
+      "record_count": 787
+    },
+    {
+      "year": 2005,
+      "median_yield": 0.9723,
+      "mean_yield": 86.4865,
+      "record_count": 811
+    },
+    {
+      "year": 2006,
+      "median_yield": 0.9736,
+      "mean_yield": 77.479,
+      "record_count": 823
+    },
+    {
+      "year": 2007,
+      "median_yield": 0.9995,
+      "mean_yield": 76.7498,
+      "record_count": 828
+    },
+    {
+      "year": 2008,
+      "median_yield": 1.0233,
+      "mean_yield": 85.6369,
+      "record_count": 847
+    },
+    {
+      "year": 2009,
+      "median_yield": 0.965,
+      "mean_yield": 85.9497,
+      "record_count": 865
+    },
+    {
+      "year": 2010,
+      "median_yield": 1.0212,
+      "mean_yield": 72.1776,
+      "record_count": 859
+    },
+    {
+      "year": 2011,
+      "median_yield": 1.0373,
+      "mean_yield": 84.045,
+      "record_count": 907
+    },
+    {
+      "year": 2012,
+      "median_yield": 1.1123,
+      "mean_yield": 76.5642,
+      "record_count": 894
+    },
+    {
+      "year": 2013,
+      "median_yield": 1.1638,
+      "mean_yield": 94.868,
+      "record_count": 976
+    },
+    {
+      "year": 2014,
+      "median_yield": 1.1471,
+      "mean_yield": 107.1503,
+      "record_count": 965
+    },
+    {
+      "year": 2015,
+      "median_yield": 1.0847,
+      "mean_yield": 82.2422,
+      "record_count": 998
+    },
+    {
+      "year": 2016,
+      "median_yield": 1.1294,
+      "mean_yield": 78.0503,
+      "record_count": 1036
+    },
+    {
+      "year": 2017,
+      "median_yield": 1.1744,
+      "mean_yield": 74.7494,
+      "record_count": 1070
+    },
+    {
+      "year": 2018,
+      "median_yield": 1.1707,
+      "mean_yield": 75.2537,
+      "record_count": 1063
+    },
+    {
+      "year": 2019,
+      "median_yield": 1.1758,
+      "mean_yield": 74.3196,
+      "record_count": 1079
+    },
+    {
+      "year": 2020,
+      "median_yield": 1.1208,
+      "mean_yield": 4.4201,
+      "record_count": 37
+    }
+  ],
+  "top_crops_by_area": [
+    {
+      "crop": "Rice",
+      "total_area": 991858075.27,
+      "median_yield": 2.2036,
+      "mean_yield": 2.2185,
+      "record_count": 1197
+    },
+    {
+      "crop": "Wheat",
+      "total_area": 602274841.45,
+      "median_yield": 1.6685,
+      "mean_yield": 2.0051,
+      "record_count": 545
+    },
+    {
+      "crop": "Cotton(lint)",
+      "total_area": 221010051.4,
+      "median_yield": 1.4284,
+      "mean_yield": 1.797,
+      "record_count": 476
+    },
+    {
+      "crop": "Soyabean",
+      "total_area": 186080278.0,
+      "median_yield": 1.008,
+      "mean_yield": 1.0832,
+      "record_count": 349
+    },
+    {
+      "crop": "Jowar",
+      "total_area": 164535755.0,
+      "median_yield": 0.9795,
+      "mean_yield": 1.0725,
+      "record_count": 513
+    },
+    {
+      "crop": "Maize",
+      "total_area": 157888330.6,
+      "median_yield": 1.9555,
+      "mean_yield": 3.4272,
+      "record_count": 975
+    },
+    {
+      "crop": "Gram",
+      "total_area": 145490928.4,
+      "median_yield": 0.8187,
+      "mean_yield": 0.8765,
+      "record_count": 490
+    },
+    {
+      "crop": "Groundnut",
+      "total_area": 123658251.3,
+      "median_yield": 1.195,
+      "mean_yield": 1.361,
+      "record_count": 725
+    },
+    {
+      "crop": "Sugarcane",
+      "total_area": 102777798.28,
+      "median_yield": 53.1582,
+      "mean_yield": 51.7274,
+      "record_count": 605
+    },
+    {
+      "crop": "Bajra",
+      "total_area": 93358103.6,
+      "median_yield": 1.0359,
+      "mean_yield": 2.4275,
+      "record_count": 524
+    },
+    {
+      "crop": "Arhar/Tur",
+      "total_area": 82353572.99,
+      "median_yield": 0.7786,
+      "mean_yield": 0.9673,
+      "record_count": 508
+    },
+    {
+      "crop": "Rapeseed &Mustard",
+      "total_area": 72061448.81,
+      "median_yield": 0.7382,
+      "mean_yield": 0.7916,
+      "record_count": 528
+    },
+    {
+      "crop": "Urad",
+      "total_area": 68103985.0,
+      "median_yield": 0.57,
+      "mean_yield": 0.584,
+      "record_count": 733
+    },
+    {
+      "crop": "Niger seed",
+      "total_area": 57266986.0,
+      "median_yield": 0.3595,
+      "mean_yield": 0.4235,
+      "record_count": 192
+    },
+    {
+      "crop": "Moong(Green Gram)",
+      "total_area": 51939114.27,
+      "median_yield": 0.5113,
+      "mean_yield": 0.5309,
+      "record_count": 740
+    }
+  ],
+  "state_summary": [
+    {
+      "state": "Karnataka",
+      "avg_rainfall": 1181.84,
+      "median_yield": 1.0119,
+      "mean_yield": 105.7206,
+      "record_count": 1432
+    },
+    {
+      "state": "Andhra Pradesh",
+      "avg_rainfall": 916.38,
+      "median_yield": 1.1322,
+      "mean_yield": 181.4654,
+      "record_count": 1266
+    },
+    {
+      "state": "West Bengal",
+      "avg_rainfall": 1721.62,
+      "median_yield": 0.95,
+      "mean_yield": 266.8983,
+      "record_count": 1094
+    },
+    {
+      "state": "Chhattisgarh",
+      "avg_rainfall": 1267.05,
+      "median_yield": 0.4956,
+      "mean_yield": 1.9667,
+      "record_count": 915
+    },
+    {
+      "state": "Bihar",
+      "avg_rainfall": 1163.21,
+      "median_yield": 1.067,
+      "mean_yield": 3.4765,
+      "record_count": 896
+    },
+    {
+      "state": "Madhya Pradesh",
+      "avg_rainfall": 1003.35,
+      "median_yield": 0.875,
+      "mean_yield": 3.4578,
+      "record_count": 845
+    },
+    {
+      "state": "Uttar Pradesh",
+      "avg_rainfall": 758.27,
+      "median_yield": 1.2063,
+      "mean_yield": 5.0531,
+      "record_count": 825
+    },
+    {
+      "state": "Tamil Nadu",
+      "avg_rainfall": 931.16,
+      "median_yield": 1.4871,
+      "mean_yield": 226.0502,
+      "record_count": 822
+    },
+    {
+      "state": "Gujarat",
+      "avg_rainfall": 784.8,
+      "median_yield": 1.3147,
+      "mean_yield": 6.6972,
+      "record_count": 817
+    },
+    {
+      "state": "Maharashtra",
+      "avg_rainfall": 1176.2,
+      "median_yield": 0.6669,
+      "mean_yield": 4.401,
+      "record_count": 770
+    },
+    {
+      "state": "Uttarakhand",
+      "avg_rainfall": 1422.9,
+      "median_yield": 0.9747,
+      "mean_yield": 3.7352,
+      "record_count": 764
+    },
+    {
+      "state": "Odisha",
+      "avg_rainfall": 1445.28,
+      "median_yield": 0.6175,
+      "mean_yield": 3.1413,
+      "record_count": 760
+    },
+    {
+      "state": "Assam",
+      "avg_rainfall": 2095.07,
+      "median_yield": 0.8193,
+      "mean_yield": 219.7163,
+      "record_count": 731
+    },
+    {
+      "state": "Nagaland",
+      "avg_rainfall": 1545.55,
+      "median_yield": 1.09,
+      "mean_yield": 3.4025,
+      "record_count": 689
+    },
+    {
+      "state": "Puducherry",
+      "avg_rainfall": 1432.71,
+      "median_yield": 1.935,
+      "mean_yield": 346.5128,
+      "record_count": 670
+    },
+    {
+      "state": "Meghalaya",
+      "avg_rainfall": 4043.08,
+      "median_yield": 1.49,
+      "mean_yield": 2.8788,
+      "record_count": 649
+    },
+    {
+      "state": "Haryana",
+      "avg_rainfall": 466.91,
+      "median_yield": 1.058,
+      "mean_yield": 5.5327,
+      "record_count": 631
+    },
+    {
+      "state": "Jammu and Kashmir",
+      "avg_rainfall": 1191.77,
+      "median_yield": 0.65,
+      "mean_yield": 1.3081,
+      "record_count": 631
+    },
+    {
+      "state": "Himachal Pradesh",
+      "avg_rainfall": 1147.49,
+      "median_yield": 0.7429,
+      "mean_yield": 1.8995,
+      "record_count": 616
+    },
+    {
+      "state": "Kerala",
+      "avg_rainfall": 2877.61,
+      "median_yield": 1.7,
+      "mean_yield": 276.6111,
+      "record_count": 534
+    },
+    {
+      "state": "Manipur",
+      "avg_rainfall": 1546.95,
+      "median_yield": 1.1872,
+      "mean_yield": 5.217,
+      "record_count": 444
+    },
+    {
+      "state": "Tripura",
+      "avg_rainfall": 2302.77,
+      "median_yield": 0.8413,
+      "mean_yield": 4.289,
+      "record_count": 441
+    },
+    {
+      "state": "Mizoram",
+      "avg_rainfall": 2435.76,
+      "median_yield": 1.3262,
+      "mean_yield": 2.5692,
+      "record_count": 416
+    },
+    {
+      "state": "Punjab",
+      "avg_rainfall": 508.96,
+      "median_yield": 1.0543,
+      "mean_yield": 4.8528,
+      "record_count": 397
+    },
+    {
+      "state": "Telangana",
+      "avg_rainfall": 996.25,
+      "median_yield": 1.315,
+      "mean_yield": 99.5182,
+      "record_count": 397
+    },
+    {
+      "state": "Arunachal Pradesh",
+      "avg_rainfall": 2609.75,
+      "median_yield": 1.5169,
+      "mean_yield": 3.7351,
+      "record_count": 292
+    },
+    {
+      "state": "Jharkhand",
+      "avg_rainfall": 1183.17,
+      "median_yield": 1.0447,
+      "mean_yield": 3.6097,
+      "record_count": 270
+    },
+    {
+      "state": "Goa",
+      "avg_rainfall": 3352.63,
+      "median_yield": 2.03,
+      "mean_yield": 354.7803,
+      "record_count": 246
+    },
+    {
+      "state": "Sikkim",
+      "avg_rainfall": 2570.34,
+      "median_yield": 0.9775,
+      "mean_yield": 1.2329,
+      "record_count": 226
+    },
+    {
+      "state": "Delhi",
+      "avg_rainfall": 632.9,
+      "median_yield": 2.59,
+      "mean_yield": 13.1187,
+      "record_count": 203
+    }
+  ],
+  "season_distribution": [
+    {
+      "season": "Kharif",
+      "record_count": 8232,
+      "median_yield": 0.9242,
+      "mean_yield": 2.482
+    },
+    {
+      "season": "Rabi",
+      "record_count": 5742,
+      "median_yield": 0.9027,
+      "mean_yield": 1.9885
+    },
+    {
+      "season": "Whole Year",
+      "record_count": 3717,
+      "median_yield": 4.2951,
+      "mean_yield": 412.9955
+    },
+    {
+      "season": "Summer",
+      "record_count": 1195,
+      "median_yield": 1.6738,
+      "mean_yield": 2.9974
+    },
+    {
+      "season": "Autumn",
+      "record_count": 414,
+      "median_yield": 1.0917,
+      "mean_yield": 3.9175
+    },
+    {
+      "season": "Winter",
+      "record_count": 389,
+      "median_yield": 1.5453,
+      "mean_yield": 5.2873
+    }
+  ],
+  "data_quality_flags": [
+    {
+      "id": "leakage_production_column",
+      "severity": "critical",
+      "description": "Column 'Production' is present and mathematically tied to Yield * Area (Pearson r=0.996518). Must be excluded from features.",
+      "action_phase_2": "Drop 'Production' before feature engineering and model training."
+    },
+    {
+      "id": "categorical_whitespace_anomalies",
+      "severity": "warning",
+      "description": "Leading/trailing or repeated internal whitespace detected in categorical columns: {'Crop': 172, 'Season': 19689}.",
+      "action_phase_2": "Apply .str.strip() and collapse internal whitespace in preprocessing."
+    },
+    {
+      "id": "zero_value_records",
+      "severity": "warning",
+      "description": "Zero values found: Yield=112, Fertilizer=0, Pesticide=0.",
+      "action_phase_2": "Inspect and handle zero-yield/zero-input rows consistently (e.g., log1p transform or filtering)."
+    },
+    {
+      "id": "extreme_target_skewness",
+      "severity": "info",
+      "description": "Target 'Yield' is heavily right-skewed (skewness=12.7853, median=1.03, max=21105.0), largely driven by high-tonnage crops such as Coconut and Sugarcane.",
+      "action_phase_2": "Evaluate log1p(Yield) target transformation and per-crop error metrics."
+    },
+    {
+      "id": "sparse_year_coverage",
+      "severity": "info",
+      "description": "Years with fewer than 100 records detected: {2020: 37}.",
+      "action_phase_2": "Account for sparse boundary years when designing temporal train/validation/test splits."
+    }
+  ]
+}
