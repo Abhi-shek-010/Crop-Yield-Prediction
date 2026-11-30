@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crop Yield Prediction · In-Browser ONNX ML Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js" defer></script>
+  <script type="module" src="./js/app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🌾</div>
+        <div>
+          <h1 class="brand-title">Crop Yield Prediction</h1>
+          <p class="brand-subtitle">Client-Side ONNX Runtime Web (WASM) · Zero-Backend MLOps</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div id="engine-status-pill" class="status-pill status-loading" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="engine-status-text">Loading WASM...</span>
+        </div>
+        <a
+          class="repo-link"
+          href="https://github.com/abhi-shek-010/crop-yield-prediction"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub Repo ↗
+        </a>
+      </div>
+    </div>
+    <nav class="tab-nav container" role="tablist" aria-label="Dashboard sections">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="predict">Predict</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="performance">Model Performance</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="records">Testing Records</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="explorer">Data Explorer</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="model-card">Model Card</button>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <div id="global-error-banner" class="error-banner hidden" role="alert">
+      <strong>Artifact Loading Error:</strong> <span id="global-error-msg"></span>
+    </div>
+
+    <!-- TAB 1: PREDICT -->
+    <section id="tab-predict" class="tab-panel active" role="tabpanel">
+      <div class="card preset-bar">
+        <div class="section-header-inline">
+          <div>
+            <h2 class="card-title">Quick Agronomic Presets</h2>
+            <p class="muted-text">Load a real dataset scenario into the predictor form</p>
+          </div>
+          <span id="preset-actual-badge" class="badge badge-neutral hidden"></span>
+        </div>
+        <div id="preset-chips" class="chip-row">
+          <span class="muted-text">Loading presets...</span>
+        </div>
+      </div>
+
+      <div class="grid-2col predict-layout">
+        <form id="predict-form" class="card form-card" novalidate>
+          <h2 class="card-title">Crop &amp; Field Parameters</h2>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="input-crop">Crop</label>
+              <select id="input-crop" name="Crop" required></select>
+            </div>
+            <div class="form-field">
+              <label for="input-state">State</label>
+              <select id="input-state" name="State" required></select>
+            </div>
+            <div class="form-field">
+              <label for="input-season">Season</label>
+              <select id="input-season" name="Season" required></select>
+            </div>
+            <div class="form-field">
+              <label for="input-year">Crop Year</label>
+              <input id="input-year" name="Crop_Year" type="number" step="1" required />
+              <small id="hint-Crop_Year" class="field-hint"></small>
+            </div>
+            <div class="form-field">
+              <label for="input-area">Cultivated Area (ha)</label>
+              <input id="input-area" name="Area" type="number" step="any" min="0.01" required />
+              <small id="hint-Area" class="field-hint"></small>
+            </div>
+            <div class="form-field">
+              <label for="input-rainfall">Annual Rainfall (mm)</label>
+              <input id="input-rainfall" name="Annual_Rainfall" type="number" step="any" min="0" required />
+              <small id="hint-Annual_Rainfall" class="field-hint"></small>
+            </div>
+            <div class="form-field">
+              <label for="input-fertilizer">Fertilizer (kg)</label>
+              <input id="input-fertilizer" name="Fertilizer" type="number" step="any" min="0" required />
+              <small id="hint-Fertilizer" class="field-hint"></small>
+            </div>
+            <div class="form-field">
+              <label for="input-pesticide">Pesticide (kg)</label>
+              <input id="input-pesticide" name="Pesticide" type="number" step="any" min="0" required />
+              <small id="hint-Pesticide" class="field-hint"></small>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button id="predict-submit-btn" type="submit" class="btn btn-primary" disabled>
+              Run ONNX Prediction
+            </button>
+            <button id="predict-reset-btn" type="button" class="btn btn-secondary">
+              Reset to Medians
+            </button>
+          </div>
+        </form>
+
+        <div class="predict-right-col">
+          <div class="card result-card">
+            <div class="section-header-inline">
+              <h2 class="card-title">Live Prediction Output</h2>
+              <span id="pred-latency-badge" class="badge badge-emerald">—</span>
+            </div>
+            <div class="kpi-hero-grid">
+              <div class="kpi-hero">
+                <span class="kpi-label">Predicted Yield</span>
+                <span id="pred-yield-value" class="kpi-value">—</span>
+                <span class="kpi-unit">tonnes / hectare</span>
+              </div>
+              <div class="kpi-hero">
+                <span class="kpi-label">Estimated Total Production</span>
+                <span id="pred-production-value" class="kpi-value">—</span>
+                <span class="kpi-unit">tonnes (Yield × Area)</span>
+              </div>
+            </div>
+            <div id="baseline-comparison-box" class="comparison-box">
+              <p class="muted-text">Submit the form or choose a preset to run WASM inference.</p>
+            </div>
+            <div class="mini-stats-row">
+              <div><span class="mini-label">Log Pred:</span> <code id="pred-log-value">—</code></div>
+              <div><span class="mini-label">Fert / ha:</span> <code id="pred-fert-ha">—</code></div>
+              <div><span class="mini-label">Pest / ha:</span> <code id="pred-pest-ha">—</code></div>
+            </div>
+          </div>
+
+          <div class="card whatif-card">
+            <div class="section-header-inline">
+              <div>
+                <h2 class="card-title">What-If Sensitivity Simulator</h2>
+                <p class="muted-text">Adjust inputs ±30% relative to your active scenario</p>
+              </div>
+              <button id="whatif-reset-btn" type="button" class="btn btn-ghost btn-sm">Reset Sliders</button>
+            </div>
+            <div class="slider-group">
+              <div class="slider-row">
+                <div class="slider-label-row">
+                  <label for="slider-rainfall">Annual Rainfall</label>
+                  <span id="slider-rainfall-val" class="mono">0%</span>
+                </div>
+                <input id="slider-rainfall" type="range" min="-30" max="30" step="1" value="0" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-label-row">
+                  <label for="slider-fertilizer">Fertilizer</label>
+                  <span id="slider-fertilizer-val" class="mono">0%</span>
+                </div>
+                <input id="slider-fertilizer" type="range" min="-30" max="30" step="1" value="0" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-label-row">
+                  <label for="slider-pesticide">Pesticide</label>
+                  <span id="slider-pesticide-val" class="mono">0%</span>
+                </div>
+                <input id="slider-pesticide" type="range" min="-30" max="30" step="1" value="0" />
+              </div>
+            </div>
+            <div id="whatif-delta-summary" class="whatif-delta">
+              <span>Scenario Yield: <strong id="whatif-yield">—</strong></span>
+              <span>Delta vs Base: <strong id="whatif-delta-val">—</strong></span>
+            </div>
+            <div class="chart-box chart-box-sm">
+              <canvas id="sensitivity-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MODEL PERFORMANCE -->
+    <section id="tab-performance" class="tab-panel" role="tabpanel">
+      <div id="perf-kpis" class="kpi-grid"></div>
+
+      <div class="card">
+        <div class="section-header-inline">
+          <h2 class="card-title">Multi-Model Benchmark Leaderboard (Temporal Holdout: 2017–2020)</h2>
+          <span class="badge badge-emerald">Winner Selected by Lowest Holdout RMSLE</span>
+        </div>
+        <div class="table-wrap">
+          <table id="leaderboard-table" class="data-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>CV RMSLE</th>
+                <th>Holdout RMSLE</th>
+                <th>Holdout R²</th>
+                <th>Holdout RMSE</th>
+                <th>Holdout MAE</th>
+                <th>Median APE</th>
+                <th>Runtime</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <div class="card">
+          <div class="section-header-inline">
+            <h2 class="card-title">Actual vs. Predicted Yield (400 Stratified Samples)</h2>
+            <label class="toggle-inline">
+              <input id="scatter-log-toggle" type="checkbox" checked />
+              <span>Log10 Scale</span>
+            </label>
+          </div>
+          <div class="chart-box">
+            <canvas id="scatter-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Log-Error Residual Distribution</h2>
+          <div class="chart-box">
+            <canvas id="residual-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <div class="card">
+          <div class="section-header-inline">
+            <h2 class="card-title">Top Feature Importances</h2>
+            <select id="importance-mode-select" class="select-sm" aria-label="Feature importance mode">
+              <option value="grouped">Grouped by Parent Feature</option>
+              <option value="detailed">Top 15 Encoded Features</option>
+            </select>
+          </div>
+          <div class="chart-box">
+            <canvas id="importance-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header-inline">
+            <h2 class="card-title">Per-Crop Holdout Error</h2>
+            <input id="crop-perf-search" type="search" class="input-sm" placeholder="Filter crop..." />
+          </div>
+          <div class="table-wrap table-scroll-md">
+            <table id="per-crop-table" class="data-table">
+              <thead>
+                <tr>
+                  <th>Crop</th>
+                  <th>Test Count</th>
+                  <th>Median Yield</th>
+                  <th>RMSLE</th>
+                  <th>MAE</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TESTING RECORDS -->
+    <section id="tab-records" class="tab-panel" role="tabpanel">
+      <div class="subtab-bar">
+        <button class="subtab-btn active" data-subtab="benchmark">Held-Out Benchmark Records (600)</button>
+        <button class="subtab-btn" data-subtab="custom">My Test Log (<span id="custom-log-count">0</span>)</button>
+      </div>
+
+      <div id="subtab-benchmark" class="subtab-panel active">
+        <div class="card">
+          <div class="filter-bar">
+            <input id="rec-search" type="search" placeholder="Search crop, state, season..." />
+            <select id="rec-filter-crop"><option value="">All Crops</option></select>
+            <select id="rec-filter-state"><option value="">All States</option></select>
+            <select id="rec-filter-season"><option value="">All Seasons</option></select>
+            <select id="rec-filter-error">
+              <option value="all">All Error Levels</option>
+              <option value="le10">Pct Error ≤ 10%</option>
+              <option value="le25">Pct Error ≤ 25%</option>
+              <option value="gt25">Pct Error &gt; 25%</option>
+              <option value="gt50">Pct Error &gt; 50%</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table id="benchmark-records-table" class="data-table">
+              <thead>
+                <tr>
+                  <th data-sort="Crop" class="sortable">Crop ⇅</th>
+                  <th data-sort="Crop_Year" class="sortable">Year ⇅</th>
+                  <th data-sort="Season" class="sortable">Season ⇅</th>
+                  <th data-sort="State" class="sortable">State ⇅</th>
+                  <th data-sort="actual_yield" class="sortable">Actual ⇅</th>
+                  <th data-sort="predicted_yield" class="sortable">Predicted ⇅</th>
+                  <th data-sort="pct_error" class="sortable">Pct Error ⇅</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <span id="rec-page-info" class="muted-text">Showing 0–0 of 0</span>
+            <div class="pagination-btns">
+              <button id="rec-prev-btn" class="btn btn-secondary btn-sm" type="button">← Prev</button>
+              <button id="rec-next-btn" class="btn btn-secondary btn-sm" type="button">Next →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="subtab-custom" class="subtab-panel">
+        <div class="card">
+          <div class="section-header-inline">
+            <div>
+              <h2 class="card-title">My Live Prediction Log</h2>
+              <p class="muted-text">Persisted locally in your browser via <code>localStorage</code></p>
+            </div>
+            <div class="btn-group">
+              <button id="export-csv-btn" class="btn btn-primary btn-sm" type="button">Export to CSV</button>
+              <button id="clear-log-btn" class="btn btn-danger btn-sm" type="button">Clear Log</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="custom-log-table" class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Crop</th>
+                  <th>Year</th>
+                  <th>Season</th>
+                  <th>State</th>
+                  <th>Area (ha)</th>
+                  <th>Predicted Yield</th>
+                  <th>vs Baseline</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DATA EXPLORER -->
+    <section id="tab-explorer" class="tab-panel" role="tabpanel">
+      <div id="eda-kpis" class="kpi-grid"></div>
+
+      <div class="grid-2col">
+        <div class="card">
+          <h2 class="card-title">Yearly Yield Trend (1997–2020)</h2>
+          <div class="chart-box">
+            <canvas id="yearly-trend-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Top 15 Crops by Total Cultivated Area</h2>
+          <div class="chart-box">
+            <canvas id="top-crops-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <div class="card">
+          <h2 class="card-title">Season Distribution (Record Count &amp; Median Yield)</h2>
+          <div class="chart-box">
+            <canvas id="season-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">State Average Rainfall vs. Median Yield</h2>
+          <div class="chart-box">
+            <canvas id="state-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: MODEL CARD -->
+    <section id="tab-model-card" class="tab-panel" role="tabpanel">
+      <div class="grid-2col">
+        <div class="card">
+          <h2 class="card-title">Methodology &amp; Architecture</h2>
+          <div id="model-card-meta" class="meta-kv-list"></div>
+          <h3 class="sub-heading">Leakage Prevention &amp; Feature Engineering</h3>
+          <ul class="bullet-list">
+            <li><strong>Zero-Leakage Guarantee:</strong> The raw <code>Production</code> column (<code>r = 0.9965</code> with <code>Yield × Area</code>) is dropped prior to feature engineering and never exposed to the model.</li>
+            <li><strong>Strict Chronological Split:</strong> Trained exclusively on historical records prior to the split year and evaluated on unseen future years.</li>
+            <li><strong>Browser-Portable Preprocessing:</strong> Engineered ratios (<code>Fertilizer_per_Ha</code>, <code>Pesticide_per_Ha</code>, <code>Log_Area</code>, <code>Log_Fertilizer</code>, <code>Log_Pesticide</code>), training medians, scalers, and one-hot vocabularies are exported in <code>feature_schema.json</code> and mirrored 1-to-1 in pure JavaScript.</li>
+            <li><strong>Target Skewness Handling:</strong> Trained on <code>log1p(Yield)</code> and inverted via <code>max(expm1(pred), 0)</code> so legitimate high-tonnage crops (e.g., Coconut) remain unclipped.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Model Card, Intended Use &amp; Limitations</h2>
+          <h3 class="sub-heading">Intended Use</h3>
+          <p class="prose">
+            Designed as an interactive, zero-backend agricultural yield benchmark and scenario simulator running entirely inside the user's browser via ONNX Runtime Web (WASM).
+          </p>
+          <h3 class="sub-heading">Known Limitations &amp; Data Quality Notes</h3>
+          <ul id="model-card-flags" class="bullet-list"></ul>
+          <h3 class="sub-heading">ONNX Deployment Contract</h3>
+          <div id="model-card-onnx" class="meta-kv-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <span>Crop Yield Prediction · Static ONNX Runtime Web Inference</span>
+      <span id="footer-model-info" class="muted-text">Loading metadata...</span>
+    </div>
+  </footer>
+</body>
+</html>
