@@ -1,0 +1,86 @@
+name: Train, Validate & Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-train-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # numpy==2.5.2 requires Python >=3.12
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Phase 1 EDA
+        run: python -m src.eda
+
+      - name: Run Phase 3 Multi-Model Training
+        run: python -m src.train
+
+      - name: Run Phase 3 Evaluation & Artifact Export
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: python -m src.evaluate
+
+      - name: Run Phase 4 ONNX Export & Schema Generation
+        run: python -m src.export_onnx
+
+      - name: Run Full Pytest Suite (Data, Training & ONNX Parity)
+        run: pytest tests/ -v
+
+      - name: Verify Generated Web Artifacts & Size Budgets
+        run: |
+          python -c "
+          from pathlib import Path
+          required = [
+              ('web/artifacts/model.onnx', 15 * 1024 * 1024),
+              ('web/artifacts/feature_schema.json', 2 * 1024 * 1024),
+              ('web/artifacts/metrics.json', 2 * 1024 * 1024),
+              ('web/artifacts/test_records.json', 1 * 1024 * 1024),
+              ('web/artifacts/eda_summary.json', 1 * 1024 * 1024),
+          ]
+          for path_str, max_bytes in required:
+              p = Path(path_str)
+              assert p.exists(), f'Missing required artifact: {p}'
+              size = p.stat().st_size
+              assert 0 < size < max_bytes, f'{p} size {size} exceeds budget {max_bytes}'
+              print(f'OK {path_str}: {size / 1024:.2f} KB ({size} bytes)')
+          "
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./web
+
+  deploy:
+    needs: build-train-test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -8,6 +8,7 @@ on the temporal holdout set, and exports ``web/artifacts/metrics.json`` and
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -36,7 +37,10 @@ from src.train import compute_regression_metrics
 
 
 def _get_git_commit_sha() -> str:
-    """Return short git commit SHA if available, else 'unknown'."""
+    """Return short git commit SHA from GITHUB_SHA env or local git, else 'unknown'."""
+    gh_sha = os.environ.get("GITHUB_SHA", "").strip()
+    if gh_sha:
+        return gh_sha[:7]
     try:
         out = subprocess.check_output(
             ["git", "rev-parse", "--short", "HEAD"],
