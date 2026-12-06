@@ -17,6 +17,7 @@
 
 ## Overview
 
+
 A production-grade, zero-backend machine learning system that forecasts Indian agricultural crop yield (`tonnes / hectare`) across **55 crops**, **30 states**, and **6 seasons** (`1997–2020`).
 
 Every stage—from raw data auditing and leak-free temporal training to ONNX graph export and numerical parity verification—runs automatically in **GitHub Actions**, while live predictions execute **100% client-side in WebAssembly** via `onnxruntime-web`.
@@ -103,7 +104,7 @@ flowchart LR
 
 ---
 
-## Quick Start (Local)
+## Quick Start Guide (Local)
 
 ### Preview the Web Dashboard Immediately
 ```bash
